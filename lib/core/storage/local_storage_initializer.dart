@@ -22,6 +22,7 @@ Future<void> initLocalStorage(FlutterSecureStorage secureStorage) async {
       encryptionCipher: cipher,
     );
   }
+    await Hive.openBox<String>(AppConfig.settingsBox);
 }
 
 Future<List<int>> _loadOrCreateKey(FlutterSecureStorage storage) async {

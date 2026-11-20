@@ -33,6 +33,11 @@
 	<string>Se requiere acceso a la galería para adjuntar certificados de justificación.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Se requiere su ubicación para validar que se encuentra en el CETPRO EPAE.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+	<key>NSAllowsLocalNetworking</key>
+	<true/>
+	</dict>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>

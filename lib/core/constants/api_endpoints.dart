@@ -9,6 +9,16 @@ abstract final class ApiEndpoints {
 
   // Sesiones
   static const String sessions = '$_v1/sessions';
+  static String sessionOpen(String id) =>
+      '$sessions/${Uri.encodeComponent(id)}/open';
+  static String sessionClose(String id) =>
+      '$sessions/${Uri.encodeComponent(id)}/close';
+  static String sessionQrToken(String id) =>
+      '$sessions/${Uri.encodeComponent(id)}/qr-token';
+  static String sessionAttendance(String id) =>
+      '$sessions/${Uri.encodeComponent(id)}/attendance';
+  static String sessionAttendanceStudent(String id, String studentId) =>
+      '$sessions/${Uri.encodeComponent(id)}/attendance/${Uri.encodeComponent(studentId)}';
 
   // Asistencia
   static const String attendanceMark = '$_v1/attendance/mark';
@@ -17,6 +27,10 @@ abstract final class ApiEndpoints {
 
   // Justificaciones
   static const String justifications = '$_v1/justifications';
+  static String justificationById(String id) =>
+      '$justifications/${Uri.encodeComponent(id)}';
+  static String justificationAttachment(String id) =>
+      '$justifications/${Uri.encodeComponent(id)}/attachment';
 
   // Reportes
   static const String monthlySummary = '$_v1/reports/monthly-summary';

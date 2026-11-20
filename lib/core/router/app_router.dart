@@ -11,6 +11,19 @@ import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/attendance/presentation/screens/manual_code_screen.dart';
 import '../../features/attendance/presentation/screens/offline_queue_screen.dart';
 import '../../features/attendance/presentation/screens/qr_scanner_screen.dart';
+import '../../features/dashboard/presentation/screens/history_screen.dart';
+import '../../features/dashboard/presentation/screens/student_home_screen.dart';
+import '../../features/dashboard/presentation/widgets/student_shell.dart';
+import '../../features/dashboard/domain/entities/history_item.dart';
+import '../../features/justification/presentation/screens/justification_form_screen.dart';
+import '../../features/dashboard/presentation/screens/teacher_home_screen.dart';
+import '../../features/sessions/domain/entities/class_session.dart';
+import '../../features/sessions/presentation/screens/session_qr_screen.dart';
+import '../../features/dashboard/presentation/screens/profile_screen.dart';
+import '../../features/sessions/presentation/screens/session_monitor_screen.dart';
+import '../../features/justification/domain/entities/justification_review.dart';
+import '../../features/justification/presentation/screens/justification_inbox_screen.dart';
+import '../../features/justification/presentation/screens/justification_review_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<SessionState>(ref.read(sessionProvider));
@@ -34,19 +47,62 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.deviceBlocked,
         builder: (_, __) => const DeviceBindingScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.studentHome,
-        builder: (_, __) => const PlaceholderPage(title: 'Inicio estudiante'),
+
+      StatefulShellRoute.indexedStack(
+        builder: (_, __, navigationShell) =>
+            StudentShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.studentHome,
+                builder: (_, __) => const StudentHomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.history,
+                builder: (_, __) => const HistoryScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (_, __) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.teacherHome,
-        builder: (_, __) => const PlaceholderPage(title: 'Inicio docente'),
+        builder: (_, __) => const TeacherHomeScreen(),
       ),
       GoRoute(
-        path: AppRoutes.history,
-        builder: (_, __) => const PlaceholderPage(title: 'Historial'),
+        path: AppRoutes.sessionQrPattern,
+        builder: (_, state) {
+          final extra = state.extra;
+          return SessionQrScreen(
+            sessionId: state.pathParameters['id']!,
+            title: extra is ClassSession ? extra.moduleName : null,
+          );
+        },
       ),
-            GoRoute(
+      GoRoute(
+        path: AppRoutes.sessionDetailPattern,
+        builder: (_, state) {
+          final extra = state.extra;
+          return SessionMonitorScreen(
+            sessionId: state.pathParameters['id']!,
+            title: extra is ClassSession ? extra.moduleName : null,
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.scan,
         builder: (_, __) => const QrScannerScreen(),
       ),
@@ -58,9 +114,27 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.offlineQueue,
         builder: (_, __) => const OfflineQueueScreen(),
       ),
-      GoRoute(
+            GoRoute(
         path: AppRoutes.newJustification,
-        builder: (_, __) => const PlaceholderPage(title: 'Nueva justificación'),
+        builder: (_, state) {
+          final item = state.extra;
+          return item is HistoryItem
+              ? JustificationFormScreen(item: item)
+              : const PlaceholderPage(title: 'Justificación no disponible');
+        },
+      ),
+            GoRoute(
+        path: AppRoutes.justificationInbox,
+        builder: (_, __) => const JustificationInboxScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.justificationReviewPattern,
+        builder: (_, state) {
+          final extra = state.extra;
+          return extra is JustificationReview
+              ? JustificationReviewScreen(item: extra)
+              : const PlaceholderPage(title: 'Justificación no disponible');
+        },
       ),
     ],
   );

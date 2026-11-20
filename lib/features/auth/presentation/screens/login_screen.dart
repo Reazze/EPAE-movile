@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:epae/core/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/app_config.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/network_background.dart';
@@ -128,6 +127,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: 28),
+                        if (AppConfig.useMockAuth) ...[
+                          const Text(
+                            'Prueba: estudiante 70302213 / Estudiante1234 o '
+                            '12345678 / Demo1234; docente 87654321 / Demo1234.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                        ],
                         if (message != null) ...[
                           _ErrorBanner(message: message),
                           const SizedBox(height: 16),
@@ -176,10 +183,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                             ),
                           ),
-                          validator: (value) =>
-                              (value == null || value.isEmpty)
-                                  ? 'Ingresa tu contraseña.'
-                                  : null,
+                          validator: (value) => (value == null || value.isEmpty)
+                              ? 'Ingresa tu contraseña.'
+                              : null,
                         ),
                         const SizedBox(height: 8),
                         Row(
@@ -210,9 +216,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 16),
                         ElevatedButton(
-                          onPressed: () {
-                            context.push(AppRoutes.scan);
-                          },                     
+                          onPressed: isLoading ? null : _submit,
                           child: isLoading
                               ? SizedBox(
                                   width: 22,

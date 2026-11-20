@@ -7,7 +7,22 @@ abstract final class AppRoutes {
 
   static const studentHome = '/student';
   static const teacherHome = '/teacher';
+
+  static const sessionQrPattern = '/teacher/session/:id/qr';
+  static String sessionQr(String id) =>
+      '/teacher/session/${Uri.encodeComponent(id)}/qr';
+
+  static const sessionDetailPattern = '/teacher/session/:id';
+  static String sessionDetail(String id) =>
+      '/teacher/session/${Uri.encodeComponent(id)}';
+      
+  static const justificationInbox = '/teacher/justifications';
+  static const justificationReviewPattern = '/teacher/justifications/:id';
+  static String justificationReview(String id) =>
+      '/teacher/justifications/${Uri.encodeComponent(id)}';
+
   static const history = '/history';
+  static const profile = '/profile';
 
   static const scan = '/scan';
   static const manualCode = '/manual-code';
@@ -16,11 +31,14 @@ abstract final class AppRoutes {
 
   static const _studentOnly = [
     studentHome,
+    history,
+    profile,
     scan,
     manualCode,
     offlineQueue,
     '/justifications',
   ];
+
   static const _teacherOnly = [teacherHome];
 
   static String homeFor(UserRole? role) =>

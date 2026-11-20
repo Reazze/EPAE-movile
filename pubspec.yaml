@@ -26,6 +26,9 @@ dependencies:
   equatable: ^2.0.5
   fpdart: ^1.1.0
   uuid: ^4.4.0
+  qr_flutter: ^4.1.0
+  wakelock_plus: ^1.5.2
+  package_info_plus: ^9.0.1
 
 dev_dependencies:
   flutter_test:

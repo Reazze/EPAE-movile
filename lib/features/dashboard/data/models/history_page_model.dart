@@ -1,7 +1,8 @@
 import '../../../attendance/data/models/attendance_wire_mappers.dart';
-import '../../../justification/domain/entities/justification_status.dart';
+import '../../../justification/data/models/justification_status_mapper.dart';
 import '../../domain/entities/history_item.dart';
 import '../../domain/entities/history_page.dart';
+
 
 abstract final class HistoryPageModel {
   static HistoryPage fromJson(Map<String, dynamic> json) {
@@ -27,15 +28,9 @@ abstract final class HistoryPageModel {
       sessionDate: DateTime.parse(json['session_date'] as String),
       markedAt: DateTime.tryParse(json['marked_at'] as String? ?? '')?.toLocal(),
       syncStatus: SyncStatusMapper.fromApi(json['sync_status'] as String?),
-      justification: _justification(json['justification_status'] as String?),
+            justification: JustificationStatusMapper.fromApi(
+        json['justification_status'] as String?,
+      ),
     );
   }
-
-  static JustificationStatus? _justification(String? value) =>
-      switch (value?.toUpperCase()) {
-        'PENDING' => JustificationStatus.pending,
-        'APPROVED' => JustificationStatus.approved,
-        'REJECTED' => JustificationStatus.rejected,
-        _ => null,
-      };
 }

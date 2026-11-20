@@ -1,11 +1,15 @@
 abstract final class AppConfig {
   static const String appName = 'EPAE Asistencia';
-    // Splash
+  // Splash
   static const Duration minSplashDuration = Duration(milliseconds: 1800);
 
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'https://api.cetproepae.edu.pe',
+  );
+  static const bool useMockAuth = bool.fromEnvironment(
+    'USE_MOCK_AUTH',
+    defaultValue: false,
   );
 
   // Red
@@ -15,6 +19,13 @@ abstract final class AppConfig {
 
   // Geocerca (pre-validación local; la validación definitiva es del backend)
   static const double maxGpsAccuracyMeters = 50;
+    // Ajustes locales
+  static const String settingsBox = 'app_settings';
+
+  // Alertas preventivas (% de asistencia)
+  static const double minAttendanceRate = 70;
+  static const double warningAttendanceRate = 80;
+  static const int minSessionsForAlert = 3;
   static const Duration gpsTimeout = Duration(seconds: 10);
 
   // QR dinámico
@@ -24,6 +35,10 @@ abstract final class AppConfig {
   static const int syncBatchSize = 50;
   static const int syncMaxRetries = 5;
   static const Duration syncRetryInterval = Duration(seconds: 60);
+  
+    // Adjuntos
+  static const Duration uploadTimeout = Duration(seconds: 60);
+  static const int maxAttachmentBytes = 5 * 1024 * 1024;
 
   // Hive
   static const String offlineQueueBox = 'offline_attendance_queue';
