@@ -6,6 +6,7 @@ abstract final class ApiEndpoints {
   static const String refresh = '$_v1/auth/refresh';
   static const String logout = '$_v1/auth/logout';
   static const String me = '$_v1/auth/me';
+  static const String profile = '$_v1/profile';
 
   // Sesiones
   static const String sessions = '$_v1/sessions';
@@ -34,4 +35,8 @@ abstract final class ApiEndpoints {
 
   // Reportes
   static const String monthlySummary = '$_v1/reports/monthly-summary';
+  static const String teacherModulesReport = '$_v1/reports/teacher/modules';
+  static String teacherModuleReport(String id) =>
+      '$teacherModulesReport/${Uri.encodeComponent(id)}';
+  static const String justificationsReport = '$_v1/reports/justifications';
 }

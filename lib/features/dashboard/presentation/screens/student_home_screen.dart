@@ -14,6 +14,7 @@ import '../providers/attendance_alert_provider.dart';
 import '../widgets/attendance_alert_banner.dart';
 import '../../../../core/utils/name_utils.dart';
 import '../../../auth/presentation/widgets/logout_dialog.dart';
+import '../../domain/entities/attendance_filter.dart';
 
 class StudentHomeScreen extends ConsumerWidget {
   const StudentHomeScreen({super.key});
@@ -21,7 +22,7 @@ class StudentHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
-    final summary = ref.watch(attendanceSummaryProvider(null));
+    final summary = ref.watch(attendanceSummaryProvider(const AttendanceFilter()));
     final pending = ref.watch(pendingCountProvider).valueOrNull ?? 0;
     final online = ref.watch(connectivityProvider).valueOrNull ?? true;
     final alert = ref.watch(attendanceAlertProvider);
@@ -42,9 +43,9 @@ class StudentHomeScreen extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          ref.invalidate(attendanceSummaryProvider(null));
+          ref.invalidate(attendanceSummaryProvider(const AttendanceFilter()));
           try {
-            await ref.read(attendanceSummaryProvider(null).future);
+            await ref.read(attendanceSummaryProvider(const AttendanceFilter()).future);
           } catch (_) {
             // El error se muestra en la tarjeta de resumen.
           }
@@ -87,7 +88,7 @@ class StudentHomeScreen extends ConsumerWidget {
               ),
               error: (error, _) => InlineError(
                 error: error,
-                onRetry: () => ref.invalidate(attendanceSummaryProvider(null)),
+                onRetry: () => ref.invalidate(attendanceSummaryProvider(const AttendanceFilter())),
               ),
             ),
           ],

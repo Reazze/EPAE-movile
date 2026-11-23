@@ -7,7 +7,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/utils/name_utils.dart';
 import '../../../auth/presentation/providers/current_user_provider.dart';
-import '../../../auth/presentation/widgets/logout_dialog.dart';
 import '../../../sessions/domain/entities/class_session.dart';
 import '../../../sessions/domain/entities/session_status.dart';
 import '../../../sessions/presentation/providers/session_actions_controller.dart';
@@ -65,7 +64,12 @@ class TeacherHomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(name.isEmpty ? 'Panel docente' : 'Hola, $name'),
         actions: [
-                    IconButton(
+          IconButton(
+            tooltip: 'Reportes',
+            onPressed: () => context.push(AppRoutes.teacherReports),
+            icon: const Icon(Icons.assessment_outlined),
+          ),
+          IconButton(
             tooltip: 'Justificaciones',
             onPressed: () => context.push(AppRoutes.justificationInbox),
             icon: Badge(
@@ -75,9 +79,9 @@ class TeacherHomeScreen extends ConsumerWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Cerrar sesión',
-            onPressed: () => confirmAndLogout(context, ref),
-            icon: const Icon(Icons.logout),
+            tooltip: 'Mi perfil',
+            onPressed: () => context.push(AppRoutes.teacherProfile),
+            icon: const Icon(Icons.account_circle_outlined),
           ),
         ],
       ),

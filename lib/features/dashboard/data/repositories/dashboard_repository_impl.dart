@@ -3,7 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/network/error_interceptor.dart';
-import '../../../attendance/domain/entities/attendance_status.dart';
+import '../../domain/entities/attendance_filter.dart';
 import '../../domain/entities/attendance_summary.dart';
 import '../../domain/entities/history_page.dart';
 import '../../domain/repositories/dashboard_repository.dart';
@@ -15,9 +15,9 @@ class DashboardRepositoryImpl implements DashboardRepository {
   final DashboardRemoteDataSource _remote;
 
   @override
-  FutureEither<AttendanceSummary> getSummary({DateTime? month}) async {
+  FutureEither<AttendanceSummary> getSummary(AttendanceFilter filter) async {
     try {
-      return right(await _remote.getSummary(month: month));
+      return right(await _remote.getSummary(filter));
     } catch (e) {
       return left(mapExceptionToFailure(unwrapException(e)));
     }
@@ -26,13 +26,10 @@ class DashboardRepositoryImpl implements DashboardRepository {
   @override
   FutureEither<HistoryPage> getHistory({
     int page = 1,
-    DateTime? month,
-    AttendanceStatus? status,
+    AttendanceFilter filter = const AttendanceFilter(),
   }) async {
     try {
-      return right(
-        await _remote.getHistory(page: page, month: month, status: status),
-      );
+      return right(await _remote.getHistory(page: page, filter: filter));
     } catch (e) {
       return left(mapExceptionToFailure(unwrapException(e)));
     }

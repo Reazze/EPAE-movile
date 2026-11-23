@@ -40,11 +40,10 @@ class HistoryState extends Equatable {
 class HistoryController extends AutoDisposeAsyncNotifier<HistoryState> {
   @override
   Future<HistoryState> build() async {
-    final filters = ref.watch(historyFiltersProvider);
+    final filter = ref.watch(historyFiltersProvider);
 
     final result = await ref.read(getAttendanceHistoryUseCaseProvider)(
-      month: filters.month,
-      status: filters.status,
+      filter: filter,
     );
 
     return result.fold(
@@ -68,11 +67,9 @@ class HistoryController extends AutoDisposeAsyncNotifier<HistoryState> {
     state = AsyncData(current.copyWith(isLoadingMore: true));
 
     try {
-      final filters = ref.read(historyFiltersProvider);
       final result = await ref.read(getAttendanceHistoryUseCaseProvider)(
         page: current.page + 1,
-        month: filters.month,
-        status: filters.status,
+        filter: ref.read(historyFiltersProvider),
       );
 
       state = AsyncData(

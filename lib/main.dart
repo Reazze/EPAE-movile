@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +7,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'app.dart';
 import 'core/storage/local_storage_initializer.dart';
 import 'core/utils/secure_storage_provider.dart';
+import 'core/utils/device_integrity_service.dart';
+import 'core/widgets/integrity_blocked_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +25,10 @@ Future<void> main() async {
     [DeviceOrientation.portraitUp],
   );
   await initializeDateFormatting('es');
+    if (await const DeviceIntegrityService().isCompromised()) {
+    runApp(const IntegrityBlockedApp());
+    return;
+  }
 
   final container = ProviderContainer();
   await initLocalStorage(container.read(secureStorageProvider));

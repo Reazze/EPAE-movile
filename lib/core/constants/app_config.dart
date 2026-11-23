@@ -26,6 +26,13 @@ abstract final class AppConfig {
   static const double minAttendanceRate = 70;
   static const double warningAttendanceRate = 80;
   static const int minSessionsForAlert = 3;
+    // Seguridad de release
+  static const String pinnedSpkiSha256 =
+      String.fromEnvironment('PINNED_SPKI_SHA256');
+  static const bool allowUnpinned = bool.fromEnvironment('ALLOW_UNPINNED');
+  static const bool skipIntegrityCheck =
+      bool.fromEnvironment('SKIP_INTEGRITY_CHECK');
+      
   static const Duration gpsTimeout = Duration(seconds: 10);
 
   // QR dinámico

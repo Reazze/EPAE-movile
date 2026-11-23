@@ -1,5 +1,5 @@
 import '../../../../core/errors/failures.dart';
-import '../../../attendance/domain/entities/attendance_status.dart';
+import '../entities/attendance_filter.dart';
 import '../entities/history_page.dart';
 import '../repositories/dashboard_repository.dart';
 
@@ -10,8 +10,7 @@ class GetAttendanceHistoryUseCase {
 
   FutureEither<HistoryPage> call({
     int page = 1,
-    DateTime? month,
-    AttendanceStatus? status,
+    AttendanceFilter filter = const AttendanceFilter(),
   }) =>
-      _repository.getHistory(page: page, month: month, status: status);
+      _repository.getHistory(page: page, filter: filter);
 }

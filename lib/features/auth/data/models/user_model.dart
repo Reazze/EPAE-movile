@@ -16,7 +16,7 @@ class UserModel extends User {
       id: json['id'].toString(),
       dni: json['dni'].toString(),
       fullName: (json['full_name'] ?? json['name']).toString(),
-      role: _parseRole(json['role']),
+      role: UserModel.parseRole(json['role']),
       email: json['email'] as String?,
     );
   }
@@ -29,7 +29,7 @@ class UserModel extends User {
         'email': email,
       };
 
-  static UserRole _parseRole(Object? raw) {
+    static UserRole parseRole(Object? raw) {
     final value = (raw is Map ? raw['name'] : raw)?.toString().toLowerCase();
     return switch (value) {
       'student' || 'estudiante' || 'alumno' => UserRole.student,

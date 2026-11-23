@@ -8,6 +8,8 @@ abstract final class AppRoutes {
   static const studentHome = '/student';
   static const teacherHome = '/teacher';
 
+  static const teacherProfile = '/teacher/profile';
+
   static const sessionQrPattern = '/teacher/session/:id/qr';
   static String sessionQr(String id) =>
       '/teacher/session/${Uri.encodeComponent(id)}/qr';
@@ -20,6 +22,12 @@ abstract final class AppRoutes {
   static const justificationReviewPattern = '/teacher/justifications/:id';
   static String justificationReview(String id) =>
       '/teacher/justifications/${Uri.encodeComponent(id)}';
+      
+  static const teacherReports = '/teacher/reports';
+  static const moduleReportPattern = '/teacher/reports/modules/:id';
+  static String moduleReport(String id) =>
+      '/teacher/reports/modules/${Uri.encodeComponent(id)}';
+  static const justificationsReport = '/teacher/reports/justifications';
 
   static const history = '/history';
   static const profile = '/profile';

@@ -8,6 +8,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../attendance/domain/entities/attendance_status.dart';
 import '../../../attendance/presentation/widgets/attendance_status_ui.dart';
 import '../../../justification/domain/entities/justification_status.dart';
+import '../../domain/entities/attendance_filter.dart';
 import '../../domain/entities/history_item.dart';
 import '../providers/attendance_summary_provider.dart';
 import '../providers/history_controller.dart';
@@ -46,15 +47,19 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   Future<void> _refresh() async {
-    final month = ref.read(historyFiltersProvider).month;
-    ref.invalidate(attendanceSummaryProvider(month));
+    final filter = ref.read(historyFiltersProvider);
+    ref
+      ..invalidate(attendanceSummaryProvider(filter.withoutStatus()))
+      ..invalidate(attendanceSummaryProvider(const AttendanceFilter()));
     await ref.read(historyControllerProvider.notifier).refresh();
   }
 
   @override
   Widget build(BuildContext context) {
-    final filters = ref.watch(historyFiltersProvider);
-    final summary = ref.watch(attendanceSummaryProvider(filters.month));
+    final filter = ref.watch(historyFiltersProvider);
+    final notifier = ref.read(historyFiltersProvider.notifier);
+    final summaryKey = filter.withoutStatus();
+    final summary = ref.watch(attendanceSummaryProvider(summaryKey));
     final history = ref.watch(historyControllerProvider);
 
     return Scaffold(
@@ -71,18 +76,27 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _Filters(filters: filters),
+                    _FiltersPanel(filter: filter),
                     const SizedBox(height: 16),
                     summary.when(
-                      data: (data) => AttendanceSummaryCard(summary: data),
+                      data: (data) => AttendanceSummaryCard(
+                        summary: data,
+                        selectedStatus: filter.status,
+                        selectedModuleId: filter.moduleId,
+                        onStatusTap: (status) => notifier
+                            .setStatus(filter.status == status ? null : status),
+                        onModuleTap: (module) => notifier.setModule(
+                          filter.moduleId == module.id ? null : module.id,
+                        ),
+                      ),
                       loading: () => const SizedBox(
                         height: 120,
                         child: Center(child: CircularProgressIndicator()),
                       ),
                       error: (error, _) => InlineError(
                         error: error,
-                        onRetry: () => ref
-                            .invalidate(attendanceSummaryProvider(filters.month)),
+                        onRetry: () =>
+                            ref.invalidate(attendanceSummaryProvider(summaryKey)),
                       ),
                     ),
                   ],
@@ -104,10 +118,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               ),
               data: (state) {
                 if (state.items.isEmpty) {
-                  return const SliverToBoxAdapter(
+                  return SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.all(40),
-                      child: Center(child: Text('Sin registros para este filtro.')),
+                      padding: const EdgeInsets.all(40),
+                      child: Center(
+                        child: Text(
+                          filter.isEmpty
+                              ? 'Aún no tienes registros.'
+                              : 'Sin registros para estos filtros.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                     ),
                   );
                 }
@@ -141,58 +162,120 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 }
 
-class _Filters extends ConsumerWidget {
-  const _Filters({required this.filters});
+class _FiltersPanel extends ConsumerWidget {
+  const _FiltersPanel({required this.filter});
 
-  final HistoryFilters filters;
+  final AttendanceFilter filter;
 
-  static const int _allMonths = -1;
+  static const int _allPeriod = -2;
+  static const int _customPeriod = -3;
+  static const String _allModules = '__all__';
+
+  static String _periodLabel(AttendanceFilter f) {
+    if (!f.hasRange) return 'Todo el semestre';
+
+    final from = f.from!;
+    final to = f.to!;
+    final lastOfMonth = DateTime(from.year, from.month + 1, 0);
+    if (from.day == 1 && to == lastOfMonth) {
+      return DateFormat('MMMM yyyy', 'es').format(from);
+    }
+    final format = DateFormat('d MMM', 'es');
+    return '${format.format(from)} – ${format.format(to)}';
+  }
+
+  Future<void> _pickRange(WidgetRef ref, BuildContext context) async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year - 1),
+      lastDate: now,
+      initialDateRange: filter.hasRange
+          ? DateTimeRange(start: filter.from!, end: filter.to!)
+          : null,
+      saveText: 'Aplicar',
+    );
+    if (picked != null) {
+      ref.read(historyFiltersProvider.notifier).setRange(picked.start, picked.end);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(historyFiltersProvider.notifier);
-    final scheme = Theme.of(context).colorScheme;
+    final modules =
+        ref.watch(attendanceSummaryProvider(const AttendanceFilter())).valueOrNull?.modules ??
+            const [];
     final now = DateTime.now();
-    final format = DateFormat('MMMM yyyy', 'es');
+    final monthFormat = DateFormat('MMMM yyyy', 'es');
 
-    final label = filters.month == null
-        ? 'Todo el semestre'
-        : format.format(filters.month!);
+    final selectedModule = modules
+        .where((m) => m.id == filter.moduleId)
+        .map((m) => m.name)
+        .firstOrNull;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        PopupMenuButton<int>(
-          onSelected: (offset) => notifier.setMonth(
-            offset == _allMonths
-                ? null
-                : DateTime(now.year, now.month - offset),
-          ),
-          itemBuilder: (_) => [
-            const PopupMenuItem(value: _allMonths, child: Text('Todo el semestre')),
-            for (var i = 0; i < 6; i++)
-              PopupMenuItem(
-                value: i,
-                child: Text(format.format(DateTime(now.year, now.month - i))),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            PopupMenuButton<int>(
+              onSelected: (value) {
+                if (value == _allPeriod) {
+                  notifier.clearPeriod();
+                } else if (value == _customPeriod) {
+                  _pickRange(ref, context);
+                } else {
+                  notifier.setMonth(DateTime(now.year, now.month - value));
+                }
+              },
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: _allPeriod,
+                  child: Text('Todo el semestre'),
+                ),
+                for (var i = 0; i < 6; i++)
+                  PopupMenuItem(
+                    value: i,
+                    child: Text(monthFormat.format(DateTime(now.year, now.month - i))),
+                  ),
+                const PopupMenuItem(
+                  value: _customPeriod,
+                  child: Text('Rango de fechas…'),
+                ),
+              ],
+              child: _MenuChip(
+                icon: Icons.calendar_month_outlined,
+                label: _periodLabel(filter),
+                active: filter.hasRange,
+              ),
+            ),
+            PopupMenuButton<String>(
+              enabled: modules.isNotEmpty,
+              onSelected: (id) => notifier.setModule(id == _allModules ? null : id),
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: _allModules,
+                  child: Text('Todos los módulos'),
+                ),
+                for (final module in modules)
+                  PopupMenuItem(value: module.id, child: Text(module.name)),
+              ],
+              child: _MenuChip(
+                icon: Icons.menu_book_outlined,
+                label: selectedModule ?? 'Todos los módulos',
+                active: filter.moduleId != null,
+              ),
+            ),
+            if (!filter.isEmpty)
+              ActionChip(
+                avatar: const Icon(Icons.filter_alt_off_outlined, size: 18),
+                label: const Text('Limpiar'),
+                onPressed: notifier.clearAll,
               ),
           ],
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: scheme.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: scheme.outline),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.calendar_month_outlined, size: 18),
-                const SizedBox(width: 8),
-                Text(label),
-                const Icon(Icons.arrow_drop_down),
-              ],
-            ),
-          ),
         ),
         const SizedBox(height: 12),
         SingleChildScrollView(
@@ -201,14 +284,14 @@ class _Filters extends ConsumerWidget {
             children: [
               ChoiceChip(
                 label: const Text('Todos'),
-                selected: filters.status == null,
+                selected: filter.status == null,
                 onSelected: (_) => notifier.setStatus(null),
               ),
               for (final status in AttendanceStatus.values) ...[
                 const SizedBox(width: 8),
                 ChoiceChip(
                   label: Text(status.label),
-                  selected: filters.status == status,
+                  selected: filter.status == status,
                   onSelected: (_) => notifier.setStatus(status),
                 ),
               ],
@@ -216,6 +299,44 @@ class _Filters extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _MenuChip extends StatelessWidget {
+  const _MenuChip({
+    required this.icon,
+    required this.label,
+    required this.active,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: active ? scheme.primary.withValues(alpha: 0.10) : scheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: active ? scheme.primary : scheme.outline),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 180),
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+          const Icon(Icons.arrow_drop_down),
+        ],
+      ),
     );
   }
 }

@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/constants/api_endpoints.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../attendance/data/models/attendance_wire_mappers.dart';
-import '../../../attendance/domain/entities/attendance_status.dart';
+import '../../domain/entities/attendance_filter.dart';
 import '../../domain/entities/attendance_summary.dart';
 import '../../domain/entities/history_page.dart';
 import '../models/attendance_summary_model.dart';
@@ -16,33 +16,44 @@ class DashboardRemoteDataSource {
 
   final Dio _dio;
 
-  Future<AttendanceSummary> getSummary({DateTime? month}) async {
+  Future<AttendanceSummary> getSummary(AttendanceFilter filter) async {
     final response = await _dio.get<Map<String, dynamic>>(
       ApiEndpoints.monthlySummary,
-      queryParameters: {if (month != null) 'month': _monthParam(month)},
+      queryParameters: _params(filter, includeStatus: false),
     );
     return _parse(response, AttendanceSummaryModel.fromJson);
   }
 
   Future<HistoryPage> getHistory({
     required int page,
-    DateTime? month,
-    AttendanceStatus? status,
+    required AttendanceFilter filter,
   }) async {
     final response = await _dio.get<Map<String, dynamic>>(
       ApiEndpoints.attendanceHistory,
       queryParameters: {
         'page': page,
         'per_page': pageSize,
-        if (month != null) 'month': _monthParam(month),
-        if (status != null) 'status': AttendanceStatusMapper.toApi(status),
+        ..._params(filter, includeStatus: true),
       },
     );
     return _parse(response, HistoryPageModel.fromJson);
   }
 
-  static String _monthParam(DateTime month) =>
-      '${month.year}-${month.month.toString().padLeft(2, '0')}';
+  static Map<String, dynamic> _params(
+    AttendanceFilter filter, {
+    required bool includeStatus,
+  }) {
+    return {
+      if (filter.from != null) 'from': _date(filter.from!),
+      if (filter.to != null) 'to': _date(filter.to!),
+      if (filter.moduleId != null) 'module_id': filter.moduleId,
+      if (includeStatus && filter.status != null)
+        'status': AttendanceStatusMapper.toApi(filter.status!),
+    };
+  }
+
+  static String _date(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   T _parse<T>(
     Response<Map<String, dynamic>> response,

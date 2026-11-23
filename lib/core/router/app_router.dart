@@ -19,11 +19,14 @@ import '../../features/justification/presentation/screens/justification_form_scr
 import '../../features/dashboard/presentation/screens/teacher_home_screen.dart';
 import '../../features/sessions/domain/entities/class_session.dart';
 import '../../features/sessions/presentation/screens/session_qr_screen.dart';
-import '../../features/dashboard/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/sessions/presentation/screens/session_monitor_screen.dart';
 import '../../features/justification/domain/entities/justification_review.dart';
 import '../../features/justification/presentation/screens/justification_inbox_screen.dart';
 import '../../features/justification/presentation/screens/justification_review_screen.dart';
+import '../../features/reports/presentation/screens/justifications_report_screen.dart';
+import '../../features/reports/presentation/screens/module_report_screen.dart';
+import '../../features/reports/presentation/screens/teacher_reports_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<SessionState>(ref.read(sessionProvider));
@@ -82,6 +85,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.teacherHome,
         builder: (_, __) => const TeacherHomeScreen(),
       ),
+            GoRoute(
+        path: AppRoutes.teacherProfile,
+        builder: (_, __) => const ProfileScreen(),
+      ),
       GoRoute(
         path: AppRoutes.sessionQrPattern,
         builder: (_, state) {
@@ -114,7 +121,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.offlineQueue,
         builder: (_, __) => const OfflineQueueScreen(),
       ),
-            GoRoute(
+      GoRoute(
         path: AppRoutes.newJustification,
         builder: (_, state) {
           final item = state.extra;
@@ -135,6 +142,23 @@ final routerProvider = Provider<GoRouter>((ref) {
               ? JustificationReviewScreen(item: extra)
               : const PlaceholderPage(title: 'Justificación no disponible');
         },
+      ),
+            GoRoute(
+        path: AppRoutes.teacherReports,
+        builder: (_, __) => const TeacherReportsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.moduleReportPattern,
+        builder: (_, state) {
+          final extra = state.extra;
+          return extra is ModuleReportArgs
+              ? ModuleReportScreen(args: extra)
+              : const PlaceholderPage(title: 'Reporte no disponible');
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.justificationsReport,
+        builder: (_, __) => const JustificationsReportScreen(),
       ),
     ],
   );

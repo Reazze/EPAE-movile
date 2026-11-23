@@ -1,4 +1,4 @@
-package com.example.epae
+package pe.edu.cetproepae
 
 import io.flutter.embedding.android.FlutterActivity
 
