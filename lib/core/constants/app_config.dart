@@ -46,6 +46,7 @@ abstract final class AppConfig {
     // Adjuntos
   static const Duration uploadTimeout = Duration(seconds: 60);
   static const int maxAttachmentBytes = 5 * 1024 * 1024;
+  static const int maxProfilePhotoBytes = 2 * 1024 * 1024;
 
   // Hive
   static const String offlineQueueBox = 'offline_attendance_queue';

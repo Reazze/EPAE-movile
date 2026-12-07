@@ -14,6 +14,7 @@ class UserProfile extends Equatable {
     this.phone,
     this.birthDate,
     this.address,
+    this.hasPhoto = false,
   });
 
   final String id;
@@ -24,9 +25,20 @@ class UserProfile extends Equatable {
   final String? phone;
   final DateTime? birthDate;
   final String? address;
+  final bool hasPhoto;
   final ProfileDetails details;
 
   @override
-  List<Object?> get props =>
-      [id, dni, fullName, role, email, phone, birthDate, address, details];
+  List<Object?> get props => [
+        id,
+        dni,
+        fullName,
+        role,
+        email,
+        phone,
+        birthDate,
+        address,
+        hasPhoto,
+        details,
+      ];
 }

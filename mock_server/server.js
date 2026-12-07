@@ -578,6 +578,8 @@ app.get("/api/v1/profile", auth, (req, res) => {
     phone: u.phone || null,
     birth_date: u.birth_date || null,
     address: u.address || null,
+    has_photo: Boolean(u.photo),
+    photo_updated_at: u.photo_updated_at || null,
   };
 
   if (u.role === "teacher") {
@@ -588,7 +590,9 @@ app.get("/api/v1/profile", auth, (req, res) => {
         specialty: "Mecánica Automotriz e Informática",
         position: "Docente contratado",
         hired_since: "2021-03-01",
-        modules: moduleInfos(() => ({ student_count: enrolledStudents().length })),
+        modules: moduleInfos(() => ({
+          student_count: enrolledStudents().length,
+        })),
       },
     });
   }
@@ -601,9 +605,40 @@ app.get("/api/v1/profile", auth, (req, res) => {
       cycle: "II Ciclo",
       enrollment_status: "ACTIVE",
       enrolled_since: "2026-03-16",
-      modules: moduleInfos(() => ({ teacher_name: "María Elena Quispe Rojas" })),
+      modules: moduleInfos(() => ({
+        teacher_name: "María Elena Quispe Rojas",
+      })),
     },
   });
+});
+
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+
+app.get("/api/v1/profile/photo", auth, (req, res) => {
+  if (!req.user.photo) return fail(res, 404, "No tienes foto de perfil.");
+  res
+    .type(req.user.photo[0] === 0xff ? "image/jpeg" : "image/png")
+    .send(req.user.photo);
+});
+
+app.post("/api/v1/profile/photo", auth, upload.single("photo"), (req, res) => {
+  if (!req.file) return fail(res, 422, "Selecciona una imagen.");
+  if (!looksLikeImage(req.file.buffer)) {
+    return fail(res, 422, "La foto debe ser una imagen JPG o PNG.");
+  }
+  if (req.file.size > MAX_PHOTO_BYTES) {
+    return fail(res, 422, "La foto supera los 2 MB permitidos.");
+  }
+
+  req.user.photo = req.file.buffer;
+  req.user.photo_updated_at = new Date().toISOString();
+  ok(res, { has_photo: true, photo_updated_at: req.user.photo_updated_at });
+});
+
+app.delete("/api/v1/profile/photo", auth, (req, res) => {
+  req.user.photo = null;
+  req.user.photo_updated_at = null;
+  res.status(204).end();
 });
 
 app.post("/api/v1/auth/logout", auth, (req, res) => {
@@ -786,7 +821,7 @@ app.get("/api/v1/attendance/history", auth, (req, res) => {
   const page = Math.max(1, Number(req.query.page) || 1);
   const perPage = Math.min(50, Math.max(1, Number(req.query.per_page) || 20));
 
-    const items = filterAttendance(req.user.id, parseFilters(req.query)).sort(
+  const items = filterAttendance(req.user.id, parseFilters(req.query)).sort(
     (a, b) =>
       b.session_date.localeCompare(a.session_date) || b.id.localeCompare(a.id),
   );
@@ -817,7 +852,9 @@ app.get("/api/v1/reports/monthly-summary", auth, (req, res) => {
   })).filter((m) => m.on_time + m.late + m.absent > 0);
 
   ok(res, {
-    period: filters.month || (filters.from && filters.to ? `${filters.from}/${filters.to}` : null),
+    period:
+      filters.month ||
+      (filters.from && filters.to ? `${filters.from}/${filters.to}` : null),
     ...count(items),
     modules,
   });

@@ -15,6 +15,7 @@ import '../../domain/entities/module_info.dart';
 import '../../domain/entities/profile_details.dart';
 import '../../domain/entities/user_profile.dart';
 import '../providers/profile_provider.dart';
+import '../widgets/profile_avatar.dart';
 
 final _deviceProvider =
     FutureProvider.autoDispose<({String uid, String model})>((ref) async {
@@ -70,20 +71,7 @@ class ProfileScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
-            Center(
-              child: CircleAvatar(
-                radius: 38,
-                backgroundColor: scheme.primary,
-                child: Text(
-                  initials,
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onPrimary,
-                  ),
-                ),
-              ),
-            ),
+            Center(child: ProfileAvatar(initials: initials)),
             const SizedBox(height: 12),
             Text(
               name,

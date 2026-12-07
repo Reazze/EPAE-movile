@@ -7,6 +7,7 @@ abstract final class ApiEndpoints {
   static const String logout = '$_v1/auth/logout';
   static const String me = '$_v1/auth/me';
   static const String profile = '$_v1/profile';
+  static const String profilePhoto = '$_v1/profile/photo';
 
   // Sesiones
   static const String sessions = '$_v1/sessions';

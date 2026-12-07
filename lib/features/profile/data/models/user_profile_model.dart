@@ -19,6 +19,7 @@ abstract final class UserProfileModel {
       phone: data['phone'] as String?,
       birthDate: _date(data['birth_date']),
       address: data['address'] as String?,
+      hasPhoto: data['has_photo'] == true,
       details: role == UserRole.teacher
           ? _teacher(data['teacher'] as Map<String, dynamic>? ?? const {})
           : _student(data['student'] as Map<String, dynamic>? ?? const {}),
