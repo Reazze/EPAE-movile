@@ -1,0 +1,1 @@
+enum SessionStatus { scheduled, open, closed }

@@ -1,0 +1,1 @@
+enum JustificationStatus { pending, approved, rejected }
