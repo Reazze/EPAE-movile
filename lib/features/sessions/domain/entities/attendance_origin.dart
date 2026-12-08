@@ -1,1 +1,0 @@
-enum AttendanceOrigin { qr, manual, teacher }

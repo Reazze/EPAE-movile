@@ -1,1 +1,0 @@
-enum SyncStatus { synced, offlineSynced, pending, failed }

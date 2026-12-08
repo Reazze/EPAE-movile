@@ -1,1 +1,0 @@
-enum ReviewDecision { approve, reject }

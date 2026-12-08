@@ -1,0 +1,19 @@
+{
+	frankenphp
+}
+
+{$SERVER_NAME::80} {
+	root * /app/public
+	encode zstd gzip
+
+	request_body {
+		max_size 10MB
+	}
+
+	header {
+		-Server
+		-X-Powered-By
+	}
+
+	php_server
+}
